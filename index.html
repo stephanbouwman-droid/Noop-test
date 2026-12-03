@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Noop-dashboard</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e1317">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f6f8;--fg:#14191f;--mut:#5d6877;--line:#d5dbe2;--rec:#0f8f7e;--hrv:#2f64d0;--rhr:#cf4a36;--str:#c98a12;--deep:#6d4bb8;--rem:#2f64d0;--lig:#0f8f7e;--avg:#14191f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1317;--fg:#e8edf2;--mut:#93a0b0;--line:#26303a;--rec:#35c2ad;--hrv:#6b97f0;--rhr:#f0806c;--str:#e8b13e;--deep:#a38bea;--rem:#6b97f0;--lig:#35c2ad;--avg:#e8edf2}}
+:root[data-theme="dark"]{--bg:#0e1317;--fg:#e8edf2;--mut:#93a0b0;--line:#26303a;--rec:#35c2ad;--hrv:#6b97f0;--rhr:#f0806c;--str:#e8b13e;--deep:#a38bea;--rem:#6b97f0;--lig:#35c2ad;--avg:#e8edf2}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:15px;font-weight:600;margin:0;color:var(--mut)}
+h2{font-size:17px;font-weight:600;margin:0 0 2px}
+.hero{padding:18px 0 22px;border-bottom:1px solid var(--line)}
+.big{font-size:76px;line-height:1;font-weight:700;letter-spacing:-2px;color:var(--rec);margin:10px 0 6px}
+.big small{font-size:28px;font-weight:500;letter-spacing:0;margin-left:4px}
+.sub{color:var(--mut);margin:0}
+.rows{margin:0;padding:0;list-style:none;border-bottom:1px solid var(--line)}
+.rows li{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-top:1px solid var(--line)}
+.rows li:first-child{border-top:0}
+.rows b{font-size:20px;font-weight:600}
+.rows span{color:var(--mut);font-size:14px}
+section{padding:22px 0 8px;border-bottom:1px solid var(--line)}
+.ro{min-height:22px;font-size:14px;color:var(--mut);margin:0 0 4px}
+svg{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none}
+svg .g{stroke:var(--line);stroke-width:1}
+svg .t{fill:var(--mut);font-size:10px}
+.leg{display:flex;gap:14px;font-size:13px;color:var(--mut);margin:2px 0 10px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+table{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:15px}
+th,td{text-align:right;padding:9px 0;border-top:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--mut);font-size:13px;border-top:0}
+.top{display:flex;justify-content:space-between;align-items:center}.imp{font-size:14px;font-weight:600;color:var(--hrv);cursor:pointer;padding:6px 0}
+.btn{display:inline-block;margin-top:14px;padding:12px 18px;border-radius:10px;background:var(--fg);color:var(--bg);font-weight:600;cursor:pointer}
+.note{font-size:13px;color:var(--mut);margin:18px 0 0}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1 id="kop">Noop-dashboard</h1><label class="imp">Back-up laden<input id="imp" type="file" hidden></label></div>
+<p class="sub" id="st" aria-live="polite" style="margin-top:10px"></p>
+<div id="leeg" hidden><h2 style="margin-top:28px">Nog geen data geladen</h2><p class="sub">Tik op Back-up laden en kies het .noopbak-bestand uit Noop. De gegevens worden alleen op dit toestel verwerkt en bewaard.</p><label for="imp" class="btn">Back-up laden</label></div>
+<div id="dash">
+<div class="hero">
+<p class="sub" id="hd"></p>
+<div class="big" id="bigrec"></div>
+<p class="sub" id="recsub"></p>
+</div>
+<ul class="rows" id="rows"></ul>
+<section><h2>Herstel</h2><div class="ro"></div><div id="c1"></div></section>
+<section><h2>HRV</h2><div class="ro"></div><div id="c2"></div></section>
+<section><h2>Rusthartslag</h2><div class="ro"></div><div id="c3"></div></section>
+<section><h2>Slaap</h2><div class="leg"><span><i style="background:var(--deep)"></i>Diep</span><span><i style="background:var(--rem)"></i>REM</span><span><i style="background:var(--lig)"></i>Licht</span></div><div class="ro"></div><div id="c4"></div></section>
+<section><h2>Strain</h2><div class="ro"></div><div id="c5"></div></section>
+<section><h2>Gemiddelden</h2><div id="tab"></div></section>
+<p class="note" id="note"></p>
+</div>
+</main>
+<script>
+let D=null;
+const KEYS=["day","rec","hrv","rhr","strain","sleep","deep","rem","light","eff","perf"];
+const geldig=x=>x&&KEYS.every(k=>Array.isArray(x[k])&&x[k].length===(x.day||[]).length)&&x.day.length>0;
+try{const s=localStorage.getItem("noopData");if(s){const x=JSON.parse(s);if(geldig(x))D=x}}catch(e){}
+let n=0,last=0;
+const avg=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
+const roll=(a,k)=>a.map((_,i)=>avg(a.slice(Math.max(0,i-k+1),i+1)));
+const f=(v,d=0)=>v==null?"–":v.toFixed(d).replace(".",",");
+const lg=d=>new Date(d+"T12:00:00").toLocaleDateString("nl-NL",{weekday:"short",day:"numeric",month:"short"});
+const sh=d=>new Date(d+"T12:00:00").toLocaleDateString("nl-NL",{day:"numeric",month:"short"});
+const hm=h=>{if(h==null)return "–";const m=Math.round(h*60);return Math.floor(m/60)+" u "+String(m%60).padStart(2,"0")};
+function chart(id,o){
+ const box=document.getElementById(id),ro=box.previousElementSibling;
+ const W=360,H=170,L=32,R=6,T=10,B=20;
+ const all=o.s.flatMap(s=>D[s.k]).filter(v=>v!=null);
+ let lo=o.min,hi=o.max;
+ if(o.stack){hi=Math.max(...D.day.map((_,i)=>o.s.reduce((t,s)=>t+(D[s.k][i]||0),0)));lo=0;hi=Math.ceil(hi)}
+ else if(hi==null){const mn=Math.min(...all),mx=Math.max(...all),p=(mx-mn)*.12||1;lo=o.zero?0:mn-p;hi=mx+p}
+ const x=i=>L+(i+.5)*(W-L-R)/n,y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B),bw=(W-L-R)/n*.7;
+ let s="";
+ for(let t=0;t<=3;t++){const v=lo+(hi-lo)*t/3;s+=`<line class="g" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="t" x="${L-4}" y="${y(v)+3}" text-anchor="end">${f(v,o.dec||0)}</text>`}
+ for(let i=0;i<n;i+=7)s+=`<text class="t" x="${x(i)}" y="${H-5}" text-anchor="middle">${sh(D.day[i])}</text>`;
+ if(o.stack){
+  for(let i=0;i<n;i++){let base=0;for(const q of o.s){const v=D[q.k][i];if(v==null)continue;s+=`<rect x="${x(i)-bw/2}" y="${y(base+v)}" width="${bw}" height="${Math.max(0,y(base)-y(base+v))}" fill="var(${q.c})"/>`;base+=v}}
+ }else if(o.bar){
+  const q=o.s[0];for(let i=0;i<n;i++){const v=D[q.k][i];if(v==null)continue;s+=`<rect x="${x(i)-bw/2}" y="${y(v)}" width="${bw}" height="${Math.max(0,y(lo)-y(v))}" fill="var(${q.c})" opacity="${o.partial&&i==last?.4:.85}"/>`}
+ }else{
+  const q=o.s[0];let p="";D[q.k].forEach((v,i)=>{p+=v==null?"":(p&&!p.endsWith("M")?"L":"M")+x(i)+" "+y(v)});
+  s+=`<path d="${p.replace(/M/g,"M")}" fill="none" stroke="var(${q.c})" stroke-width="1.2" opacity=".6"/>`;
+  D[q.k].forEach((v,i)=>{if(v!=null)s+=`<circle cx="${x(i)}" cy="${y(v)}" r="2" fill="var(${q.c})"/>`});
+ }
+ if(o.avg){const r=roll(D[o.s[0].k],7);let p="";r.forEach((v,i)=>{if(v!=null&&i>=2)p+=(p?"L":"M")+x(i)+" "+y(v)});s+=`<path d="${p}" fill="none" stroke="var(--avg)" stroke-width="2" stroke-linejoin="round"/>`}
+ s+=`<line class="mk" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--fg)" stroke-width="1" opacity="0"/>`;
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}">${s}</svg>`;
+ const svg=box.firstChild,mk=svg.querySelector(".mk");
+ const show=i=>{ro.textContent=lg(D.day[i])+": "+o.read(i);mk.setAttribute("x1",x(i));mk.setAttribute("x2",x(i));mk.setAttribute("opacity",.5)};
+ const at=e=>{const r=svg.getBoundingClientRect();const px=(e.clientX-r.left)/r.width*W;show(Math.min(n-1,Math.max(0,Math.floor((px-L)/((W-L-R)/n)))))};
+ svg.addEventListener("pointerdown",at);svg.addEventListener("pointermove",e=>{if(e.pressure>0||e.pointerType==="mouse")at(e)});
+ show(last);
+}
+const u16=(b,o)=>b[o]<<8|b[o+1],u32=(b,o)=>((b[o]<<24)|(b[o+1]<<16)|(b[o+2]<<8)|b[o+3])>>>0;
+function vint(b,o){let v=0;for(let i=0;i<8;i++){const c=b[o+i];v=v*128+(c&127);if(c<128)return[v,i+1]}return[v*256+b[o+8],9]}
+function rec(b,o){const[hs,l]=vint(b,o),ty=[];let p=o+l;while(p<o+hs){const[t,k]=vint(b,p);ty.push(t);p+=k}
+ const out=[];let q=o+hs;
+ for(const t of ty){
+  if(t===0)out.push(null);
+  else if(t<=6){const n=[0,1,2,3,4,6,8][t];let v=0;for(let i=0;i<n;i++)v=v*256+b[q+i];if(b[q]&128)v-=2**(8*n);out.push(v);q+=n}
+  else if(t===7){out.push(new DataView(b.buffer,b.byteOffset+q,8).getFloat64(0));q+=8}
+  else if(t===8||t===9)out.push(t-8);
+  else{const n=t&1?(t-13)/2:(t-12)/2;out.push(t&1?new TextDecoder().decode(b.subarray(q,q+n)):null);q+=n}}
+ return out}
+function leafRows(pg,h){const n=u16(pg,h+3),r=[];for(let i=0;i<n;i++){const o=u16(pg,h+8+2*i),[,a]=vint(pg,o),[,c]=vint(pg,o+a);try{r.push(rec(pg,o+a+c))}catch(e){}}return r}
+function kids(pg,h){const n=u16(pg,h+3),k=[];for(let i=0;i<n;i++)k.push(u32(pg,u16(pg,h+12+2*i)));k.push(u32(pg,h+8));return k}
+const leaves=(root,inter)=>{const out=[],st=[root],seen=new Set();while(st.length){const p=st.pop();if(seen.has(p))continue;seen.add(p);const k=inter.get(p);if(k)st.push(...k);else out.push(p)}return out};
+async function pass(open,psz,uSize,want,prog,withInter){
+ const got=new Map(),inter=withInter?new Map():null,rd=(await open()).getReader();
+ let carry=new Uint8Array(0),pn=0,done=0;
+ for(;;){const{value,done:d}=await rd.read();if(d)break;
+  let b=value;if(carry.length){b=new Uint8Array(carry.length+value.length);b.set(carry);b.set(value,carry.length)}
+  const full=Math.floor(b.length/psz)*psz;
+  for(let o=0;o<full;o+=psz){pn++;const h=pn===1?100:0;
+   if(inter&&b[o+h]===5){try{inter.set(pn,kids(b.subarray(o,o+psz),h))}catch(e){}}
+   if(want(pn))got.set(pn,b.slice(o,o+psz))}
+  carry=b.slice(full);done+=value.length;prog(Math.min(1,done/uSize))}
+ return{got,inter}}
+async function openBackup(blob){
+ const hd=new Uint8Array(await blob.slice(0,16).arrayBuffer());
+ if(hd[0]===0x50&&hd[1]===0x4b){
+  const tail=new Uint8Array(await blob.slice(Math.max(0,blob.size-70000)).arrayBuffer());
+  let e=tail.length-22;while(e>=0&&!(tail[e]===0x50&&tail[e+1]===0x4b&&tail[e+2]===5&&tail[e+3]===6))e--;
+  if(e<0)throw new Error("Geen geldig ZIP-bestand.");
+  const dv=new DataView(tail.buffer),cn=dv.getUint16(e+10,true),co=dv.getUint32(e+16,true);
+  const cd=new DataView(await blob.slice(co,co+dv.getUint32(e+12,true)).arrayBuffer());
+  const cb=new Uint8Array(cd.buffer);let p=0;
+  for(let i=0;i<cn;i++){const m=cd.getUint16(p+10,true),cs=cd.getUint32(p+20,true),us=cd.getUint32(p+24,true),nl=cd.getUint16(p+28,true),el=cd.getUint16(p+30,true),kl=cd.getUint16(p+32,true),lo=cd.getUint32(p+42,true);
+   const name=new TextDecoder().decode(cb.subarray(p+46,p+46+nl));p+=46+nl+el+kl;
+   if(!name.endsWith(".sqlite"))continue;
+   if(cs===0xffffffff)throw new Error("ZIP64 wordt niet ondersteund.");
+   const lh=new DataView(await blob.slice(lo,lo+30).arrayBuffer()),ds=lo+30+lh.getUint16(26,true)+lh.getUint16(28,true);
+   const raw=()=>blob.slice(ds,ds+cs).stream();
+   return{uSize:us,open:m===0?raw:()=>raw().pipeThrough(new DecompressionStream("deflate-raw"))}}
+  throw new Error("Geen database (.sqlite) in de back-up gevonden.")}
+ if(new TextDecoder().decode(hd.subarray(0,15))==="SQLite format 3")return{uSize:blob.size,open:()=>blob.stream()};
+ throw new Error("Onbekend bestandstype.")}
+async function leesBackup(blob,say){
+ const src=await openBackup(blob);
+ const rd=(await src.open()).getReader();let h=new Uint8Array(0);
+ while(h.length<100){const{value,done}=await rd.read();if(done)break;const t=new Uint8Array(h.length+value.length);t.set(h);t.set(value,h.length);h=t}
+ await rd.cancel();
+ if(new TextDecoder().decode(h.subarray(0,15))!=="SQLite format 3")throw new Error("De database in de back-up is onleesbaar.");
+ const psz=u16(h,16)===1?65536:u16(h,16),cache=new Map();let stap=0;
+ const run=async(want,inter)=>{stap++;const r=await pass(src.open,psz,src.uSize,want,f=>say("Stap "+stap+": back-up lezen… "+Math.round(f*100)+" %"),inter);for(const[k,v]of r.got)cache.set(k,v);return r.inter};
+ const inter=await run(p=>p<=200,true);
+ const need=ps=>{const m=ps.filter(p=>!cache.has(p));return m.length?run(p=>m.includes(p),false):null};
+ await need(leaves(1,inter));
+ const master=leaves(1,inter).flatMap(p=>leafRows(cache.get(p),p===1?100:0));
+ const tab=n=>{const r=master.find(x=>x[0]==="table"&&x[1]===n);if(!r)throw new Error("Tabel "+n+" ontbreekt in de back-up.");return{root:r[3],cols:[...r[4].matchAll(/[`"\[]?(\w+)[`"\]]?\s+(?:TEXT|INTEGER|REAL|BLOB)/g)].map(m=>m[1])}};
+ const dm=tab("dailyMetric"),ms=tab("metricSeries"),pl=[...leaves(dm.root,inter),...leaves(ms.root,inter)];
+ const m2=pl.filter(p=>!cache.has(p));if(m2.length){const s=new Set(m2);await run(p=>s.has(p),false)}
+ const obj=(t,root)=>leaves(root,inter).flatMap(p=>leafRows(cache.get(p),0)).map(r=>Object.fromEntries(t.cols.map((c,i)=>[c,r[i]])));
+ const days=new Map();for(const r of obj(dm,dm.root))if(/^\d{4}-\d\d-\d\d$/.test(r.day))days.set(r.day,r);
+ const perf={};for(const r of obj(ms,ms.root))if(r.key==="sleep_performance")perf[r.day]=r.value;
+ const ds=[...days.keys()].sort(),g=(k,nd,s=1)=>ds.map(d=>{const v=days.get(d)[k];if(v==null)return null;const w=v/s;return nd?+w.toFixed(nd):Math.round(w)});
+ return{day:ds,rec:g("recovery",0),hrv:g("avgHrv",1),rhr:g("restingHr",0),strain:g("strain",1),sleep:g("totalSleepMin",2,60),deep:g("deepMin",2,60),rem:g("remMin",2,60),light:g("lightMin",2,60),eff:ds.map(d=>{const v=days.get(d).efficiency;return v==null?null:Math.round(v*100)}),perf:ds.map(d=>perf[d]==null?null:Math.round(perf[d])),_stappen:stap}}
+
+function render(){
+const heeft=!!D;document.getElementById('dash').hidden=!heeft;document.getElementById('leeg').hidden=heeft;if(!heeft)return;
+n=D.day.length;last=n-1;
+chart("c1",{s:[{k:"rec",c:"--rec"}],bar:1,avg:1,min:0,max:100,partial:0,label:"Herstel per dag",read:i=>f(D.rec[i])+" %"});
+chart("c2",{s:[{k:"hrv",c:"--hrv"}],avg:1,label:"HRV per dag",read:i=>f(D.hrv[i],1)+" ms"});
+chart("c3",{s:[{k:"rhr",c:"--rhr"}],avg:1,label:"Rusthartslag per dag",read:i=>f(D.rhr[i])+" slagen/min"});
+chart("c4",{s:[{k:"deep",c:"--deep"},{k:"rem",c:"--rem"},{k:"light",c:"--lig"}],stack:1,label:"Slaapduur en fasen per nacht",read:i=>hm(D.sleep[i])+" (diep "+hm(D.deep[i])+", REM "+hm(D.rem[i])+", licht "+hm(D.light[i])+")"});
+chart("c5",{s:[{k:"strain",c:"--str"}],bar:1,avg:1,min:0,zero:1,partial:1,label:"Strain per dag",read:i=>f(D.strain[i],1)+(i==last?" (vandaag, nog niet compleet)":"")});
+// hero + rijen
+const r30=avg(D.rec.slice(-30));
+document.getElementById("hd").textContent="Laatste meting: "+lg(D.day[last]);
+document.getElementById("bigrec").innerHTML=f(D.rec[last])+"<small>%</small>";
+document.getElementById("recsub").textContent="Herstel. Gemiddelde over "+Math.min(30,n)+" dagen: "+f(r30)+" %.";
+const row=(l,v,u,k,dec,inv)=>{const m=avg(D[k].slice(-30));const dv=D[k][last]-m;return `<li><span>${l}</span><span><b>${v}</b> ${u} &nbsp;(${dv>=0?"+":"−"}${f(Math.abs(dv),dec)} t.o.v. gemiddelde)</span></li>`};
+document.getElementById("rows").innerHTML=
+ row("HRV",f(D.hrv[last],1),"ms","hrv",1)+row("Rusthartslag",f(D.rhr[last]),"slagen/min","rhr",0)+
+ `<li><span>Slaap</span><span><b>${hm(D.sleep[last])}</b> &nbsp;(efficiëntie ${f(D.eff[last])} %)</span></li>`;
+// tabel
+const ln=k=>[avg(D[k].slice(-7)),avg(D[k].slice(-30))];
+const tr=(l,k,d,u,fm)=>`<tr><td>${l}</td>`+ln(k).map(v=>`<td>${fm?fm(v):f(v,d)+u}</td>`).join("")+"</tr>";
+document.getElementById("tab").innerHTML=`<table><tr><th></th><th>7 dagen</th><th>30 dagen</th></tr>`+
+ tr("Herstel","rec",0," %")+tr("HRV","hrv",1," ms")+tr("Rusthartslag","rhr",0,"")+tr("Slaap","sleep",1,"",hm)+tr("Slaapprestatie","perf",0," %")+tr("Strain","strain",1,"")+`</table>`;
+
+document.getElementById("note").textContent="Bron: Noop-back-up van "+(D.bron||"onbekend")+". Alle scores worden door Noop zelf berekend en zijn niet vergelijkbaar met WHOOP-waarden. De lijn toont het 7-daags gemiddelde; tik op een grafiek voor de waarde van een dag. De laatste dag kan nog onvolledig zijn.";
+}
+document.getElementById("imp").addEventListener("change",async e=>{
+ const fl=e.target.files[0];if(!fl)return;const st=document.getElementById("st");let lt="";
+ try{
+  let x;const k=new Uint8Array(await fl.slice(0,1).arrayBuffer())[0];
+  if(k===123)x=JSON.parse(await fl.text());
+  else{x=await leesBackup(fl,m=>{if(m!==lt){lt=m;st.textContent=m}});delete x._stappen;
+   const m=(fl.name||"").match(/(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})/);if(m)x.bron=+m[3]+"-"+m[2]+"-"+m[1]+" "+m[4]+":"+m[5]}
+  if(!geldig(x))throw new Error("Geen bruikbare dagdata gevonden.");
+  D=x;let ok=true;try{localStorage.setItem("noopData",JSON.stringify(x))}catch(_){ok=false}
+  render();window.scrollTo(0,0);
+  st.textContent=ok?"Klaar: "+x.day.length+" dagen geladen.":"Geladen, maar niet bewaard: opslaan is niet toegestaan.";
+ }catch(err){st.textContent="Mislukt: "+err.message}
+ e.target.value=""});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
